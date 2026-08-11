@@ -16,6 +16,7 @@ import { ProductReveal, ProductRevealProps } from "./components/ProductReveal";
 import { CaptionOverlay, WordCaption } from "./components/CaptionOverlay";
 import { CollageBurst, CollageBurstProps } from "./CollageBurst";
 import { LyricOverlay, LyricOverlayProps } from "./LyricOverlay";
+import { RLAITraining, RLAITrainingProps } from "./rlai/RLAITraining";
 
 // ---------------------------------------------------------------------------
 // Theme System — prevents every video from looking like dark fintech
@@ -149,6 +150,25 @@ export const Root: React.FC = () => {
           audio: {},
         }}
         calculateMetadata={calculateMetadata}
+      />
+      <Composition
+        id="RLAITraining"
+        component={RLAITraining as unknown as React.FC<Record<string, unknown>>}
+        durationInFrames={30 * 60}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{
+          audioSrc: "rlai/narration.wav",
+          durationSeconds: 60,
+          words: [],
+          scenes: [],
+        } as unknown as RLAITrainingProps}
+        calculateMetadata={({ props }) => ({
+          durationInFrames: Math.round(
+            ((props as unknown as RLAITrainingProps).durationSeconds || 60) * 30
+          ),
+        })}
       />
       <Composition
         id="CinematicRenderer"
