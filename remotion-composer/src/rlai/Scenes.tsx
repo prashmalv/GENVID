@@ -174,13 +174,19 @@ export const StatementScene: React.FC<any> = ({ start, big, hit, ground }) => {
   const p = springAt(abs - hit, fps, 0, { damping: 20, stiffness: 140, mass: 1 });
   const rule = interpolate(abs - hit, [0.25, 1.1], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
+  // step the display size down so long statements stay inside the safe area
+  const len = String(big).length;
+  const size = len <= 10 ? 190 : len <= 20 ? 148 : len <= 34 ? 118 : 96;
+
   return (
     <Ground ground={ground}>
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
         <div
           style={{
             ...type.display,
-            fontSize: 190,
+            fontSize: size,
+            maxWidth: 1920 - SAFE.x * 2,
+            textAlign: "center",
             color: RLAI.ink,
             opacity: p,
             transform: `scale(${interpolate(p, [0, 1], [0.94, 1])})`,
@@ -818,6 +824,186 @@ export const CategoryScene: React.FC<any> = ({
   );
 };
 
+/* ── 7d. A statute's formal title, assembling ─────────────────────── */
+export const StatuteScene: React.FC<any> = ({ start, eyebrow, parts, alias, aliasAt }) => {
+  const { t, fps } = useLocal(start);
+  const abs = t + start;
+
+  return (
+    <Ground>
+      <div style={{ position: "absolute", left: SAFE.x, top: 150 }}>
+        <Rise p={springAt(t, fps, 0.05)}>
+          <Eyebrow>{eyebrow}</Eyebrow>
+        </Rise>
+      </div>
+
+      <div style={{ position: "absolute", left: SAFE.x, top: 290, width: 1640 }}>
+        {parts.map((pt: any, i: number) => {
+          const p = springAt(abs - pt.at, fps, 0);
+          return (
+            <div
+              key={i}
+              style={{
+                display: "flex",
+                alignItems: "baseline",
+                gap: 24,
+                marginBottom: 14,
+                opacity: p,
+                transform: `translateY(${interpolate(p, [0, 1], [24, 0])}px)`,
+              }}
+            >
+              <span style={{ width: 30, height: 3, background: RLAI.teal, borderRadius: 3, marginBottom: 16 }} />
+              <span
+                style={{
+                  ...type.title,
+                  fontSize: i === 1 ? 54 : 62,
+                  color: i === 1 ? RLAI.slateLight : RLAI.paper,
+                  fontWeight: i === 1 ? 500 : 700,
+                }}
+              >
+                {pt.text}
+              </span>
+            </div>
+          );
+        })}
+
+        {/* the short name everyone actually uses */}
+        {(() => {
+          const p = springAt(abs - aliasAt, fps, 0);
+          return (
+            <div
+              style={{
+                marginTop: 52,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 22,
+                padding: "22px 40px",
+                borderRadius: 14,
+                background: RLAI.inkSoft,
+                border: `1px solid rgba(42,167,155,0.35)`,
+                opacity: p,
+                transform: `translateY(${interpolate(p, [0, 1], [20, 0])}px)`,
+              }}
+            >
+              <span style={{ ...type.small, fontSize: 26, color: RLAI.slateLight }}>
+                commonly known as
+              </span>
+              <span style={{ ...type.title, fontSize: 60, color: RLAI.tealBright }}>{alias}</span>
+            </div>
+          );
+        })()}
+      </div>
+    </Ground>
+  );
+};
+
+/* ── 7e. Statutory timeline — the periods, with the caveat kept ───── */
+export const StatutoryTimelineScene: React.FC<any> = ({ start, eyebrow, markers, footnote, footnoteAt }) => {
+  const { t, fps } = useLocal(start);
+  const abs = t + start;
+  const W = 1920 - SAFE.x * 2;
+  const axisY = 470;
+  const slot = W / markers.length;
+  const shown = markers.filter((m: any) => abs >= m.at).length;
+
+  return (
+    <Ground>
+      <div style={{ position: "absolute", left: SAFE.x, top: 150 }}>
+        <Rise p={springAt(t, fps, 0.05)}>
+          <Eyebrow>{eyebrow}</Eyebrow>
+        </Rise>
+      </div>
+
+      <div style={{ position: "absolute", left: SAFE.x, top: axisY }}>
+        <svg width={W} height={4}>
+          <line x1={0} y1={2} x2={W} y2={2} stroke="rgba(247,245,241,0.14)" strokeWidth={3} />
+          <line
+            x1={0}
+            y1={2}
+            x2={W * Math.min(1, shown / markers.length)}
+            y2={2}
+            stroke={RLAI.teal}
+            strokeWidth={3}
+          />
+        </svg>
+      </div>
+
+      {markers.map((m: any, i: number) => {
+        const p = springAt(abs - m.at, fps, 0);
+        const on = abs >= m.at;
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: SAFE.x + slot * i,
+              top: axisY - 26,
+              width: slot - 34,
+            }}
+          >
+            <div
+              style={{
+                width: 22,
+                height: 22,
+                borderRadius: 11,
+                background: on ? RLAI.teal : "transparent",
+                border: `3px solid ${on ? RLAI.teal : "rgba(247,245,241,0.2)"}`,
+              }}
+            />
+            <div
+              style={{
+                marginTop: 34,
+                opacity: p,
+                transform: `translateY(${interpolate(p, [0, 1], [22, 0])}px)`,
+              }}
+            >
+              <div style={{ ...type.small, fontSize: 24, letterSpacing: "0.2em", textTransform: "uppercase", color: RLAI.tealBright }}>
+                {m.title}
+              </div>
+              {m.big ? (
+                <div
+                  style={{
+                    marginTop: 16,
+                    ...type.display,
+                    fontSize: 76,
+                    color: RLAI.paper,
+                    fontVariantNumeric: "tabular-nums",
+                  }}
+                >
+                  {m.big}
+                </div>
+              ) : (
+                <div style={{ height: 18 }} />
+              )}
+              <div style={{ marginTop: 14, ...type.body, fontSize: 28, color: RLAI.slateLight, lineHeight: 1.4 }}>
+                {m.sub}
+              </div>
+            </div>
+          </div>
+        );
+      })}
+
+      {/* the statutory caveat travels with the numbers — never shown without it */}
+      {footnote ? (
+        <div
+          style={{
+            position: "absolute",
+            left: SAFE.x,
+            bottom: CAPTION_BAND + 34,
+            maxWidth: 1500,
+            display: "flex",
+            gap: 16,
+            opacity: springAt(abs - (footnoteAt ?? 0), fps, 0, SPRING_SOFT),
+          }}
+        >
+          <span style={{ ...type.small, fontSize: 26, color: RLAI.amber }}>*</span>
+          <span style={{ ...type.small, fontSize: 26, color: RLAI.slate, lineHeight: 1.45 }}>{footnote}</span>
+        </div>
+      ) : null}
+    </Ground>
+  );
+};
+
 /* ── 8. Closing statement ─────────────────────────────────────────── */
 export const ClosingScene: React.FC<any> = ({ start, big, small, smallAt, ground }) => {
   const { t, fps } = useLocal(start);
@@ -887,6 +1073,8 @@ export const SCENES: Record<string, React.FC<any>> = {
   jurisdictions: JurisdictionsScene,
   journey: JourneyScene,
   category: CategoryScene,
+  statute: StatuteScene,
+  statutory_timeline: StatutoryTimelineScene,
   chips4: Chips4Scene,
   closing: ClosingScene,
   endcard: EndCardScene,
