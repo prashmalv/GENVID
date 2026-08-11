@@ -196,7 +196,7 @@ export const StatementScene: React.FC<any> = ({ start, big, hit, ground }) => {
 };
 
 /* ── 4. Three example chips ───────────────────────────────────────── */
-export const Chips3Scene: React.FC<any> = ({ start, heading, items, footage }) => {
+export const Chips3Scene: React.FC<any> = ({ start, eyebrow, heading, items, footage }) => {
   const { t, fps } = useLocal(start);
   const abs = t + start;
 
@@ -218,9 +218,13 @@ export const Chips3Scene: React.FC<any> = ({ start, heading, items, footage }) =
       ) : null}
       <div style={{ position: "absolute", left: SAFE.x, top: 170 }}>
         <Rise p={springAt(t, fps, 0.1)}>
-          <Eyebrow>Everyday signals</Eyebrow>
-          <div style={{ height: 24 }} />
-          <div style={{ ...type.heading, color: RLAI.paper }}>{heading}</div>
+          {eyebrow ? (
+            <>
+              <Eyebrow>{eyebrow}</Eyebrow>
+              <div style={{ height: 24 }} />
+            </>
+          ) : null}
+          <div style={{ ...type.heading, color: RLAI.paper, whiteSpace: "pre-line" }}>{heading}</div>
         </Rise>
       </div>
 
@@ -709,6 +713,111 @@ export const JourneyScene: React.FC<any> = ({ start, eyebrow, steps, recapAt, re
   );
 };
 
+/* ── 7c. One category of conduct, given a full beat ───────────────── */
+export const CategoryScene: React.FC<any> = ({
+  start, eyebrow, index, total, name, icon, examples, at,
+}) => {
+  const { t, fps } = useLocal(start);
+  const abs = t + start;
+  const p = springAt(abs - at, fps, 0);
+  const draw = interpolate(abs - at, [0.1, 1.0], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  return (
+    <Ground>
+      <div style={{ position: "absolute", left: SAFE.x, top: 130 }}>
+        <Rise p={springAt(t, fps, 0.05)}>
+          <Eyebrow>{eyebrow}</Eyebrow>
+        </Rise>
+      </div>
+
+      <div style={{ position: "absolute", left: SAFE.x, top: 260, width: 1600 }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 28,
+            opacity: p,
+            transform: `translateY(${interpolate(p, [0, 1], [26, 0])}px)`,
+          }}
+        >
+          <Icon name={icon} p={draw} size={68} color={RLAI.amber} />
+          <div
+            style={{
+              ...type.small,
+              fontSize: 26,
+              letterSpacing: "0.24em",
+              color: RLAI.slateLight,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            {String(index).padStart(2, "0")} / {String(total).padStart(2, "0")}
+          </div>
+        </div>
+
+        <div style={{ height: 26 }} />
+        <div
+          style={{
+            ...type.display,
+            fontSize: 92,
+            color: RLAI.paper,
+            opacity: p,
+            transform: `translateY(${interpolate(p, [0, 1], [30, 0])}px)`,
+          }}
+        >
+          {name}
+        </div>
+
+        <div style={{ height: 20 }} />
+        <Rule p={draw} width={190} thickness={5} color={RLAI.amber} />
+
+        <div style={{ height: 46 }} />
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, maxWidth: 1560 }}>
+          {examples.map((ex: any, i: number) => {
+            const ep = springAt(abs - ex.at, fps, 0, SPRING_SOFT);
+            return (
+              <div
+                key={i}
+                style={{
+                  padding: "16px 28px",
+                  borderRadius: 999,
+                  background: RLAI.inkSoft,
+                  border: `1px solid rgba(224,163,62,0.28)`,
+                  ...type.chip,
+                  fontSize: 32,
+                  fontWeight: 500,
+                  color: RLAI.paper,
+                  opacity: ep,
+                  transform: `translateY(${interpolate(ep, [0, 1], [16, 0])}px)`,
+                }}
+              >
+                {ex.text}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* position within the four forms */}
+      <div style={{ position: "absolute", left: SAFE.x, bottom: CAPTION_BAND + 46, display: "flex", gap: 12 }}>
+        {Array.from({ length: total }).map((_, i) => (
+          <div
+            key={i}
+            style={{
+              width: i + 1 === index ? 42 : 14,
+              height: 6,
+              borderRadius: 3,
+              background: i + 1 === index ? RLAI.amber : "rgba(247,245,241,0.18)",
+            }}
+          />
+        ))}
+      </div>
+    </Ground>
+  );
+};
+
 /* ── 8. Closing statement ─────────────────────────────────────────── */
 export const ClosingScene: React.FC<any> = ({ start, big, small, smallAt, ground }) => {
   const { t, fps } = useLocal(start);
@@ -777,6 +886,7 @@ export const SCENES: Record<string, React.FC<any>> = {
   presenter: PresenterScene,
   jurisdictions: JurisdictionsScene,
   journey: JourneyScene,
+  category: CategoryScene,
   chips4: Chips4Scene,
   closing: ClosingScene,
   endcard: EndCardScene,

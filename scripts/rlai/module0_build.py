@@ -44,6 +44,7 @@ props = {
 
         # "...treated with dignity, respect and professionalism."
         {"type": "chips3", "start": 12.4, "end": 28.0,
+         "eyebrow": "In today's session",
          "heading": "An important responsibility\nshared by every employee",
          "footage": {"src": "rlai/clips/pexels_6325851.mp4", "seconds": 11.2, "scrim": 0.80},
          "items": [
