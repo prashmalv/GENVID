@@ -74,7 +74,7 @@ export const RLAITraining: React.FC<RLAITrainingProps> = ({
  * absolute cue on the sequence start.
  */
 function timeShift(s: any) {
-  const keys = ["hit", "rowsStart", "blankAt", "lineAt", "crossAt", "enterAt", "smallAt", "recapAt", "at", "aliasAt", "footnoteAt"];
+  const keys = ["hit", "rowsStart", "blankAt", "lineAt", "crossAt", "enterAt", "smallAt", "recapAt", "at", "aliasAt", "footnoteAt", "questionAt", "thinkFrom", "thinkTo", "answerAt"];
   const out: Record<string, any> = {};
   for (const k of keys) {
     if (typeof s[k] === "number") out[k] = s[k] - s.start;

@@ -1004,6 +1004,158 @@ export const StatutoryTimelineScene: React.FC<any> = ({ start, eyebrow, markers,
   );
 };
 
+/* ── 7f. Numbered principles that build ───────────────────────────── */
+export const ListScene: React.FC<any> = ({ start, eyebrow, heading, items }) => {
+  const { t, fps } = useLocal(start);
+  const abs = t + start;
+
+  return (
+    <Ground>
+      <div style={{ position: "absolute", left: SAFE.x, top: 140, width: 1500 }}>
+        <Rise p={springAt(t, fps, 0.05)}>
+          <Eyebrow>{eyebrow}</Eyebrow>
+          {heading ? (
+            <>
+              <div style={{ height: 22 }} />
+              <div style={{ ...type.heading, fontSize: 50, color: RLAI.paper, whiteSpace: "pre-line" }}>
+                {heading}
+              </div>
+            </>
+          ) : null}
+        </Rise>
+      </div>
+
+      <div style={{ position: "absolute", left: SAFE.x, right: SAFE.x, top: heading ? 330 : 270 }}>
+        {items.map((it: any, i: number) => {
+          const p = springAt(abs - it.at, fps, 0, SPRING_SOFT);
+          return (
+            <div
+              key={i}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 30,
+                padding: "17px 0",
+                borderBottom: `1px solid rgba(247,245,241,${0.07 * p})`,
+                opacity: p,
+                transform: `translateX(${interpolate(p, [0, 1], [26, 0])}px)`,
+              }}
+            >
+              <span
+                style={{
+                  ...type.small,
+                  fontSize: 26,
+                  color: RLAI.tealBright,
+                  fontVariantNumeric: "tabular-nums",
+                  minWidth: 44,
+                }}
+              >
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span style={{ ...type.heading, fontSize: 44, color: RLAI.paper, fontWeight: 500 }}>
+                {it.text}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </Ground>
+  );
+};
+
+/* ── 7g. Knowledge-check question with real think-time ────────────── */
+export const QuizScene: React.FC<any> = ({
+  start, index, total, question, answer, questionAt, thinkFrom, thinkTo, answerAt, tone,
+}) => {
+  const { t, fps } = useLocal(start);
+  const abs = t + start;
+  const qp = springAt(abs - questionAt, fps, 0);
+  const ap = springAt(abs - answerAt, fps, 0, { damping: 20, stiffness: 140, mass: 1 });
+  const think = interpolate(abs, [thinkFrom, thinkTo], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const revealed = abs >= answerAt;
+  const accent = tone === "amber" ? RLAI.amber : RLAI.tealBright;
+
+  return (
+    <Ground>
+      <div style={{ position: "absolute", left: SAFE.x, top: 150 }}>
+        <Rise p={springAt(t, fps, 0.05)}>
+          <Eyebrow>
+            Knowledge check · Question {index} of {total}
+          </Eyebrow>
+        </Rise>
+      </div>
+
+      <div style={{ position: "absolute", left: SAFE.x, top: 280, width: 1580 }}>
+        <div
+          style={{
+            ...type.title,
+            fontSize: 64,
+            color: RLAI.paper,
+            opacity: qp,
+            transform: `translateY(${interpolate(qp, [0, 1], [26, 0])}px)`,
+          }}
+        >
+          {question}
+        </div>
+
+        {/* think-time — the pause is the teaching, so it is shown, not hidden */}
+        <div style={{ height: 60 }} />
+        <div style={{ width: 640, height: 6, background: "rgba(247,245,241,0.10)", borderRadius: 3 }}>
+          <div
+            style={{
+              width: `${(revealed ? 1 : think) * 100}%`,
+              height: 6,
+              background: revealed ? accent : RLAI.slate,
+              borderRadius: 3,
+            }}
+          />
+        </div>
+        <div style={{ height: 18 }} />
+        <div style={{ ...type.small, fontSize: 24, color: RLAI.slate, opacity: revealed ? 0 : 1 }}>
+          Take a moment
+        </div>
+
+        <div style={{ height: 42 }} />
+        <div
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 22,
+            padding: "24px 46px",
+            borderRadius: 14,
+            background: RLAI.inkSoft,
+            border: `1px solid ${accent}55`,
+            opacity: ap,
+            transform: `translateY(${interpolate(ap, [0, 1], [22, 0])}px)`,
+          }}
+        >
+          <span style={{ ...type.small, fontSize: 26, letterSpacing: "0.2em", textTransform: "uppercase", color: RLAI.slateLight }}>
+            Answer
+          </span>
+          <span style={{ ...type.display, fontSize: 64, color: accent }}>{answer}</span>
+        </div>
+      </div>
+
+      <div style={{ position: "absolute", left: SAFE.x, bottom: CAPTION_BAND + 46, display: "flex", gap: 12 }}>
+        {Array.from({ length: total }).map((_, i) => (
+          <div
+            key={i}
+            style={{
+              width: i + 1 === index ? 42 : 14,
+              height: 6,
+              borderRadius: 3,
+              background: i + 1 === index ? accent : i + 1 < index ? "rgba(42,167,155,0.4)" : "rgba(247,245,241,0.16)",
+            }}
+          />
+        ))}
+      </div>
+    </Ground>
+  );
+};
+
 /* ── 8. Closing statement ─────────────────────────────────────────── */
 export const ClosingScene: React.FC<any> = ({ start, big, small, smallAt, ground }) => {
   const { t, fps } = useLocal(start);
@@ -1075,6 +1227,8 @@ export const SCENES: Record<string, React.FC<any>> = {
   category: CategoryScene,
   statute: StatuteScene,
   statutory_timeline: StatutoryTimelineScene,
+  list: ListScene,
+  quiz: QuizScene,
   chips4: Chips4Scene,
   closing: ClosingScene,
   endcard: EndCardScene,
